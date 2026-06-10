@@ -1,0 +1,43 @@
+# Golden test cases for BenefitCalculationEquivalenceTest and DeductionCapEquivalenceTest
+# Format: description,baseValue,adjustmentFactor,regionCode,dependents,familyIncome,age,competence,expectedGross
+# source_legacy: CALCBENF.NSN#L225 (formula), CALCBENF.NSN#L120 (income factor), CALCBENF.NSN#L242 (13th)
+# Constitution Principle III: all amounts truncated (DOWN) to 2 decimal places
+#
+# FATOR-REG by region (CALCBENF.NSN#L91-L117):
+#   region 6 (MA) = 1.4000, region 11 (SP) = 1.1000, region 15 (ref) = 1.0000
+# FATOR-FAM:
+#   0 dep = 1.0000, 1 dep = 1.0500, 2 dep = 1.1000, 3 dep = 1.1300, 4 dep = 1.1600, 5 dep = 1.1800
+# FATOR-RND (income factor, CALCBENF.NSN#L120):
+#   <=300 = 1.0000, <=600 = 0.8500, <=1000 = 0.7000, <=1500 = 0.5500, >1500 = 0.4000
+# FATOR-IDADE (CALCBENF.NSN#L204-L219):
+#   >=65 = 1.1500, >=60 = 1.1000, <18 = 1.0500, else = 1.0000
+#
+description,baseValue,adjustmentFactor,regionCode,dependents,familyIncome,age,competence,expectedGross
+# Case 1: base case (region ref, no deps, income <=300, adult, no reajuste, not December)
+base_reference_adult,1000.00,0.0000,15,0,200.00,35,202601,1000.00
+# Case 2: Nordeste region factor (MA=1.4), same other factors
+nordeste_region,1000.00,0.0000,6,0,200.00,35,202601,1400.00
+# Case 3: SP region (1.1), 2 dependents (fam=1.10), income 500 (rnd=0.85), adult, no reajuste
+sp_2dep_income500,1000.00,0.0000,11,2,500.00,35,202601,1029.50
+# case: 1100 * 1.10 * 0.85 = 1028.50 (truncated — verify below)
+# actual: 1000.00 * 1.1000 * 1.1000 * 0.8500 * 1.0000 * 1.0000 = 1028.50 → 1028.50
+sp_2dep_income500,1000.00,0.0000,11,2,500.00,35,202601,1028.50
+# Case 4: age >=65 factor 1.15
+elderly_65plus,1000.00,0.0000,15,0,200.00,67,202601,1150.00
+# Case 5: income >1500 factor 0.40
+high_income,1000.00,0.0000,15,0,2000.00,35,202601,400.00
+# Case 6: with reajuste 5% (0.0500)
+with_reajuste,1000.00,0.0500,15,0,200.00,35,202601,1050.00
+# Case 7: truncation — result that would round but must truncate
+truncation_check,333.34,0.0000,15,0,200.00,35,202601,333.34
+# 333.34 * 1 * 1 * 1 * 1 * 1 = 333.34 exactly
+
+# Deduction cap cases — source_legacy: CALCDSCT.NSN#L165
+# Format: description,gross,deductionType,deductionAmount,expectedApplied
+# deduction_type: I=IMPOSTO, J=JUDICIAL, S=SINDICAL
+ded_non_judicial_under_cap,1000.00,I,250.00,250.00
+ded_non_judicial_at_cap,1000.00,I,300.00,300.00
+ded_non_judicial_over_cap,1000.00,I,400.00,300.00
+ded_judicial_no_cap,1000.00,J,500.00,500.00
+ded_judicial_over_cap,1000.00,J,800.00,800.00
+ded_sindical_fixed_1pct,1000.00,S,0.00,10.00

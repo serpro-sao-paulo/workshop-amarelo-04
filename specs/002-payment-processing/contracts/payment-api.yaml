@@ -1,0 +1,175 @@
+openapi: 3.0.3
+info:
+  title: SIFAP 2.0 - Payment Processing API
+  version: 1.0.0
+  description: >
+    Contrato do modulo payment (feature 002-payment-processing). Esqueleto da
+    Fase 1 (/speckit.plan). Cada operacao cita o REQ-ID/FR de origem.
+    Schemas detalhados no Estagio 3 pelo @builder.
+servers:
+  - url: /api/v1
+tags:
+  - name: payment
+    description: Calculo de beneficio e historico de pagamentos
+  - name: payroll
+    description: Folha de pagamento mensal
+  - name: correction
+    description: Correcao retroativa por IPCA
+
+paths:
+  /payments/calculate:
+    post:
+      tags: [payment]
+      summary: Calcula o beneficio avulso de um beneficiario para uma competencia
+      description: FR-001..009. Rejeita 409 se a folha da competencia estiver em execucao (FR-015).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CalculateRequest" }
+      responses:
+        "200":
+          {
+            description: Pagamento calculado,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/PaymentView" } },
+              },
+          }
+        "409":
+          {
+            description: Folha em execucao para a competencia (FR-015) ou pagamento ja existente (FR-011),
+          }
+        "422":
+          {
+            description: Competencia invalida ou beneficiario inelegivel/inativo (FR-003),
+          }
+
+  /payments:
+    get:
+      tags: [payment]
+      summary: Historico de pagamentos de um beneficiario
+      parameters:
+        - { name: cpf, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/PaymentView" },
+                      },
+                  },
+              },
+          }
+
+  /payroll/runs:
+    post:
+      tags: [payroll]
+      summary: Executa a folha de pagamento mensal (calculo unificado, idempotente)
+      description: FR-010, FR-011, FR-015. Trava a competencia enquanto roda.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PayrollRunRequest" }
+      responses:
+        "202":
+          {
+            description: Folha em processamento,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/PayrollResult" } },
+              },
+          }
+        "409": { description: Folha ja em execucao para a competencia }
+
+  /payments/corrections:
+    post:
+      tags: [correction]
+      summary: Aplica correcao retroativa por IPCA a um periodo
+      description: FR-012, FR-013. Falha se nao houver indice para a competencia.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CorrectionRequest" }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/CorrectionResult" } },
+              },
+          }
+        "422": { description: Sem indice IPCA para a competencia (FR-013) }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CalculateRequest:
+      type: object
+      required: [cpf, competence]
+      properties:
+        cpf: { type: string, minLength: 11, maxLength: 11 }
+        competence: { type: integer, description: AAAAMM }
+    PayrollRunRequest:
+      type: object
+      required: [competence]
+      properties:
+        competence: { type: integer, description: AAAAMM }
+    CorrectionRequest:
+      type: object
+      required: [cpf, periodStart, periodEnd]
+      properties:
+        cpf: { type: string }
+        periodStart: { type: integer, description: AAAAMM }
+        periodEnd: { type: integer, description: AAAAMM }
+    PaymentView:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        cpf: { type: string, description: mascarado na exibicao (REQ-SEC-001) }
+        competence: { type: integer }
+        grossAmount: { type: string, description: BigDecimal escala 2 }
+        deductionAmount: { type: string }
+        netAmount: { type: string }
+        paymentType: { type: string, enum: [N, D] }
+        status: { type: string, enum: [GENERATED, CONFIRMED, REJECTED] }
+        deductions:
+          type: array
+          items: { $ref: "#/components/schemas/DeductionView" }
+    DeductionView:
+      type: object
+      properties:
+        type: { type: string, enum: [J, P, I, S, A, C] }
+        requestedAmount: { type: string }
+        appliedAmount: { type: string }
+    PayrollResult:
+      type: object
+      properties:
+        competence: { type: integer }
+        generatedCount: { type: integer }
+        skippedCount: { type: integer }
+        status: { type: string, enum: [RUNNING, COMPLETED, FAILED] }
+    CorrectionResult:
+      type: object
+      properties:
+        correctedCount: { type: integer }
+        totalCorrected: { type: string }
+
+security:
+  - bearerAuth: []

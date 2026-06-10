@@ -16,7 +16,6 @@
 >
 > 📘 **Guia passo a passo:** [`GUIDE.md`](GUIDE.md).
 
-
 > Preencha esta tabela com todos os termos, abreviações e siglas encontrados no código Natural/Adabas.
 > **Meta: no mínimo 30 termos.**
 
@@ -39,40 +38,46 @@ Prompt útil no Copilot Chat (cole o conteúdo de 2–3 arquivos `.NSN` no chat 
 
 ## Termos encontrados
 
-| #   | Termo | Expansão | Programa | Contexto |
-| --- | ----- | -------- | -------- | -------- |
-| 1   |       |          |          |          |
-| 2   |       |          |          |          |
-| 3   |       |          |          |          |
-| 4   |       |          |          |          |
-| 5   |       |          |          |          |
-| 6   |       |          |          |          |
-| 7   |       |          |          |          |
-| 8   |       |          |          |          |
-| 9   |       |          |          |          |
-| 10  |       |          |          |          |
-| 11  |       |          |          |          |
-| 12  |       |          |          |          |
-| 13  |       |          |          |          |
-| 14  |       |          |          |          |
-| 15  |       |          |          |          |
-| 16  |       |          |          |          |
-| 17  |       |          |          |          |
-| 18  |       |          |          |          |
-| 19  |       |          |          |          |
-| 20  |       |          |          |          |
-| 21  |       |          |          |          |
-| 22  |       |          |          |          |
-| 23  |       |          |          |          |
-| 24  |       |          |          |          |
-| 25  |       |          |          |          |
-| 26  |       |          |          |          |
-| 27  |       |          |          |          |
-| 28  |       |          |          |          |
-| 29  |       |          |          |          |
-| 30  |       |          |          |          |
-
-> Adicione mais linhas conforme necessário. Não se limite a 30!
+| #   | Termo             | Expansão                                   | Programa                         | Contexto                                                                      |
+| --- | ----------------- | ------------------------------------------ | -------------------------------- | ----------------------------------------------------------------------------- |
+| 1   | `BENF`            | Beneficiário / Benefício                   | `CALCBENF.NSN`, `VALBENEF.NSN`   | Pessoa que recebe o benefício social; raiz das entidades do domínio.          |
+| 2   | `DSCT`            | Desconto                                   | `CALCDSCT.NSN`, `PAGAMENTO`      | Dedução sobre o valor bruto. Tipos: `J`,`P`,`I`,`S`,`A`,`C`.                  |
+| 3   | `CORR`            | Correção (monetária)                       | `CALCCORR.NSN`                   | Rec(álculo retroativo de pagamentos por índice IPCA.                          |
+| 4   | `PGT` / `PGTO`    | Pagamento                                  | `BATCHPGT.NSN`, `RELPGT.NSN`     | Registro de crédito mensal no DDM PAGAMENTO.                                  |
+| 5   | `CAD`             | Cadastro                                   | `CADBENEF.NSN`, `CADPROG.NSN`    | Prefixo dos programas de manutenção (inclusão/alteração).                     |
+| 6   | `VAL`             | Validação                                  | `VALBENEF.NSN`, `VALELEG.NSN`    | Prefixo dos programas de validação de dados/elegibilidade.                    |
+| 7   | `REL`             | Relatório                                  | `RELPGT.NSN`, `RELAUDIT.NSN`     | Prefixo dos programas de relatório.                                           |
+| 8   | `ELEG`            | Elegibilidade                              | `VALELEG.NSN`                    | Verifica se o beneficiário atende aos requisitos do programa.                 |
+| 9   | `DEPEND`          | Dependente                                 | `CADDEPEND.NSN`                  | Pessoa vinculada ao titular; armazenada em grupo PE.                          |
+| 10  | `PROG`            | Programa Social                            | `CADPROG.NSN`, `PROGRAMA-SOCIAL` | Programa de benefício com tipo, valor-base e regras.                          |
+| 11  | `AUDIT`           | Auditoria                                  | `RELAUDIT.NSN`, `AUDITORIA`      | Trilha de ações e alterações do sistema.                                      |
+| 12  | `CON`             | Conciliação                                | `BATCHCON.NSN`                   | Reconciliação de pagamentos com retorno bancário/SIAFI.                       |
+| 13  | `VLR-BRUTO`       | Valor Bruto                                | `CALCBENF.NSN`, `CALCDSCT.NSN`   | Valor do benefício antes dos descontos.                                       |
+| 14  | `VLR-LIQUIDO`     | Valor Líquido                              | `CALCBENF.NSN`                   | Bruto menos descontos; nunca negativo (piso 0).                               |
+| 15  | `FATOR-REG`       | Fator Regional                             | `CALCBENF.NSN`, `BATCHPGT.NSN`   | Multiplicador por UF (tabela de 27); Nordeste ~1,3–1,4.                       |
+| 16  | `FATOR-FAM`       | Fator Familiar                             | `CALCBENF.NSN`                   | Multiplicador por número de dependentes.                                      |
+| 17  | `FATOR-RND`       | Fator de Renda                             | `CALCBENF.NSN`                   | Multiplicador por faixa de renda familiar.                                    |
+| 18  | `FATOR-IDADE`     | Fator Idade                                | `CALCBENF.NSN`                   | Multiplicador por faixa etária (≥65=1,15 … <18=1,05).                         |
+| 19  | `FATOR-K`         | Fator de ajuste do valor-base              | `CADPROG.NSN`                    | `1,00 + FATOR-REAJUSTE × 0,347215`; aplicado no cadastro do programa.         |
+| 20  | `FATOR-REAJUSTE`  | Fator de Reajuste                          | `CADPROG.NSN`, `CALCBENF.NSN`    | Percentual de reajuste do programa aplicado ao cálculo.                       |
+| 21  | `COMPETENCIA`     | Competência (AAAAMM)                       | `BATCHPGT.NSN`, `RELPGT.NSN`     | Mês/ano de referência do pagamento.                                           |
+| 22  | `NIS`             | Número de Inscrição Social                 | `CONSBENF.NSN`, `BENEFICIARIO`   | Identificador social alternativo ao CPF na busca.                             |
+| 23  | `CPF`             | Cadastro de Pessoa Física                  | `CADBENEF.NSN`, `VALDOCS.NSN`    | Chave do beneficiário; validado por módulo 11.                                |
+| 24  | `PE`              | Periodic Group (grupo periódico Adabas)    | `CADDEPEND.NSN`, `AUDITORIA`     | Conjunto repetitivo de campos (ex.: dependentes, descontos).                  |
+| 25  | `MU`              | Multiple-value field (campo multivalorado) | `AUDITORIA.ddm`                  | Array de valores num mesmo registro Adabas.                                   |
+| 26  | `DE`              | Descriptor (descritor / índice)            | DDMs                             | Campo indexado usado em FIND/READ LOGICAL.                                    |
+| 27  | `FNR`             | File Number (número do arquivo Adabas)     | DDMs                             | 150=BENEFICIARIO, 151=PROGRAMA-SOCIAL, 152=PAGAMENTO, 153=AUDITORIA.          |
+| 28  | `IPCA`            | Índice de preços (correção)                | `CALCCORR.NSN`                   | Tabela mensal de índices (carregada só 2010–2012).                            |
+| 29  | `CNAB`            | Padrão de arquivo bancário                 | `BATCHCON.NSN`                   | Layout de remessa/retorno (WORK FILE 1).                                      |
+| 30  | `TIPO-PGTO`       | Tipo de Pagamento                          | `CALCBENF.NSN`, `BATCHPGT.NSN`   | `N`=normal, `D`=décimo (dezembro), `T`=terceiro.                              |
+| 31  | `STATUS` (benef.) | Situação cadastral                         | `VALELEG.NSN`, `CONSBENF.NSN`    | `A`=ativo, `S`=suspenso, `C`=cancelado, `I`=inativo, `D`=desligado.           |
+| 32  | `STATUS-PGTO`     | Status do pagamento                        | `BATCHPGT.NSN`                   | `G`=gerado (código) vs `P`=pendente (doc).                                    |
+| 33  | `TIPO` (programa) | Tipo de programa social                    | `CADPROG.NSN`, `VALELEG.NSN`     | `A`=assistencial, `P`=previdenciário, `T`=trabalho.                           |
+| 34  | `PARENTESCO`      | Grau de parentesco do dependente           | `CADDEPEND.NSN`                  | `FI`=filho, `CO`=cônjuge, `IR`=irmão, `OU`=outro.                             |
+| 35  | `ABONO`           | Abono natalino                             | `CALCBENF.NSN`                   | +15% do benefício em dezembro para programas tipo `A`.                        |
+| 36  | `REGIAO 99`       | Região especial (bypass)                   | `VALELEG.NSN`                    | Pula toda a validação de elegibilidade; rotulada "internacional/diplomático". |
+| 37  | `DV`              | Dígito Verificador                         | `CADBENEF.NSN`, `VALDOCS.NSN`    | Dígitos de controle do CPF (algoritmo módulo 11).                             |
+| 38  | `COD-ELEG`        | Código de elegibilidade                    | `VALELEG.NSN`, `CADPROG.NSN`     | Regra específica de elegibilidade por programa (ex.: prefixo `R`=exige NIS).  |
 
 ## Exemplo de linha bem preenchida
 
@@ -83,8 +88,15 @@ Prompt útil no Copilot Chat (cole o conteúdo de 2–3 arquivos `.NSN` no chat 
 ## Observações
 
 - Anote aqui qualquer padrão de nomenclatura que o time identificou:
-- Convenções de prefixo/sufixo encontradas:
+  - Prefixos de programa: `CAD`=cadastro, `CALC`=cálculo, `VAL`=validação, `REL`=relatório, `BATCH`=batch, `CONS`=consulta.
+  - Prefixos de campo DDM: `BN-`=beneficiário, `PS-`=programa social, `PG-`=pagamento, `AU-`=auditoria.
+  - Sufixos de campo: `VL`=valor, `DT`=data, `NM`=nome, `NR`=número, `CD`=código, `QT`=quantidade, `IN`=indicador.
+- Convensões de prefixo/sufixo encontradas: variáveis de trabalho usam `#`; views Adabas usam sufixo `-V` (ex.: `BENEFICIARIO-V`).
 - Termos ambíguos que precisam de validação com especialista:
+  - `FATOR-K` (constante 0,347215 sem origem documentada — ver MYS-001).
+  - `REGIAO 99` (bypass de elegibilidade — ver MYS-005).
+  - `STATUS 'S'` (suspenso) aplicado automaticamente a idosos >75 (ver MYS-016).
+  - Códigos de tipo de desconto: letras no código (`J/P/I/S/A/C`) vs números na doc (`01–05`) — ver MYS-012.
 
 ---
 
@@ -106,4 +118,3 @@ Prompt útil no Copilot Chat (cole o conteúdo de 2–3 arquivos `.NSN` no chat 
 </table>
 
 <sub>↑ <a href="README.md">Voltar ao Kit PT-BR</a></sub>
-

@@ -1,0 +1,311 @@
+openapi: 3.0.3
+info:
+  title: SIFAP 2.0 API
+  version: 1.0.0
+  description: >
+    Esqueleto OpenAPI do SIFAP 2.0 (Modular Monolith). Gerado por
+    /design-modular-monolith no Estágio 2. Schemas são referências a serem
+    detalhadas no Estágio 3 pelo @builder. Cada operação cita o REQ-ID de origem.
+servers:
+  - url: /api/v1
+    description: Base path (REST v1)
+
+tags:
+  - name: beneficiary
+    description: Gestão de Beneficiário (cadastro, dependentes, elegibilidade)
+  - name: payment
+    description: Processamento de Pagamento (cálculo, folha, correção)
+  - name: reconciliation
+    description: Conciliação Bancária (CNAB / SIAFI)
+  - name: audit
+    description: Auditoria & Conformidade (trilha imutável)
+
+paths:
+  /beneficiaries:
+    post:
+      tags: [beneficiary]
+      summary: Inclui um beneficiário (valida CPF módulo 11, unicidade)
+      description: REQ-BEN-001, REQ-BEN-002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BeneficiaryCreateRequest" }
+      responses:
+        "201":
+          {
+            description: Criado,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/BeneficiaryView" } },
+              },
+          }
+        "409": { description: CPF já cadastrado }
+        "422": { description: Validação (CPF inválido, campos obrigatórios) }
+
+  /beneficiaries/{cpf}:
+    get:
+      tags: [beneficiary]
+      summary: Consulta beneficiário (CPF mascarado)
+      description: REQ-SEC-001
+      parameters:
+        - { name: cpf, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/BeneficiaryView" } },
+              },
+          }
+        "404": { description: Não encontrado }
+    put:
+      tags: [beneficiary]
+      summary: Altera beneficiário
+      description: REQ-BEN-001, REQ-BEN-008 (idade não suspende)
+      parameters:
+        - { name: cpf, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BeneficiaryUpdateRequest" }
+      responses:
+        "200": { description: Atualizado }
+        "404": { description: Não encontrado }
+
+  /beneficiaries/{cpf}/dependents:
+    post:
+      tags: [beneficiary]
+      summary: Inclui dependente (máximo 5)
+      description: REQ-BEN-003, REQ-BEN-004
+      parameters:
+        - { name: cpf, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DependentRequest" }
+      responses:
+        "201": { description: Dependente incluído }
+        "409":
+          { description: Limite de 5 dependentes atingido ou CPF duplicado }
+        "422": { description: Parentesco inválido }
+
+  /beneficiaries/{cpf}/eligibility:
+    get:
+      tags: [beneficiary]
+      summary: Verifica elegibilidade do beneficiário para um programa
+      description: REQ-BEN-005, REQ-BEN-006, REQ-BEN-007 (sem bypass região 99)
+      parameters:
+        - { name: cpf, in: path, required: true, schema: { type: string } }
+        - { name: program, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { $ref: "#/components/schemas/EligibilityResult" },
+                  },
+              },
+          }
+
+  /social-programs:
+    post:
+      tags: [beneficiary]
+      summary: Cadastra programa social (aplica FATOR-K no valor-base)
+      description: CADP-1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SocialProgramRequest" }
+      responses:
+        "201": { description: Programa criado }
+        "409": { description: Código de programa já existe }
+
+  /payments/calculate:
+    post:
+      tags: [payment]
+      summary: Calcula benefício avulso (fórmula multiplicativa)
+      description: REQ-PAY-001..009 (fatores, teto 30%, contribuição, 13º, abono)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CalculateRequest" }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/PaymentView" } },
+              },
+          }
+        "422": { description: Competência inválida ou beneficiário inelegível }
+
+  /payroll/runs:
+    post:
+      tags: [payment]
+      summary: Executa a folha de pagamento mensal (cálculo unificado)
+      description: REQ-PAY-010, REQ-PAY-011 (idempotente por competência)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PayrollRunRequest" }
+      responses:
+        "202":
+          {
+            description: Folha em processamento,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/PayrollResult" } },
+              },
+          }
+
+  /payments/corrections:
+    post:
+      tags: [payment]
+      summary: Aplica correção retroativa por IPCA (falha se não houver índice)
+      description: REQ-PAY-012, REQ-PAY-013
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CorrectionRequest" }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/CorrectionResult" } },
+              },
+          }
+        "422": { description: Sem índice IPCA para a competência }
+
+  /payments:
+    get:
+      tags: [payment]
+      summary: Histórico de pagamentos do beneficiário
+      description: REQ-SEC-001
+      parameters:
+        - { name: cpf, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/PaymentView" },
+                      },
+                  },
+              },
+          }
+
+  /reconciliation/imports:
+    post:
+      tags: [reconciliation]
+      summary: Importa arquivo de retorno CNAB
+      description: REQ-REC-001
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "202": { description: Arquivo aceito para conciliação }
+
+  /reconciliation/runs:
+    post:
+      tags: [reconciliation]
+      summary: Executa conciliação da competência (registra divergências)
+      description: REQ-REC-001, REQ-REC-002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReconciliationRunRequest" }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { $ref: "#/components/schemas/ReconciliationReport" },
+                  },
+              },
+          }
+
+  /audit-events:
+    get:
+      tags: [audit]
+      summary: Consulta a trilha de auditoria (exibe todas as ações, inclusive EX)
+      description: REQ-AUD-001, REQ-AUD-002
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: user, in: query, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: array,
+                        items: { $ref: "#/components/schemas/AuditEvent" },
+                      },
+                  },
+              },
+          }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    # Esqueletos — detalhar no Estágio 3 (@builder). REQ-SEC-003 exige OAuth2/JWT.
+    BeneficiaryCreateRequest: { type: object }
+    BeneficiaryUpdateRequest: { type: object }
+    BeneficiaryView: { type: object }
+    DependentRequest: { type: object }
+    EligibilityResult: { type: object }
+    SocialProgramRequest: { type: object }
+    CalculateRequest: { type: object }
+    PaymentView: { type: object }
+    PayrollRunRequest: { type: object }
+    PayrollResult: { type: object }
+    CorrectionRequest: { type: object }
+    CorrectionResult: { type: object }
+    ReconciliationRunRequest: { type: object }
+    ReconciliationReport: { type: object }
+    AuditEvent: { type: object }
+
+security:
+  - bearerAuth: []

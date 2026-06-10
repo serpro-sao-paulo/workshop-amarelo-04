@@ -12,7 +12,7 @@ Toolchain fixa; misturar ferramentas quebra a rastreabilidade spec → code → 
 
 - **VS Code** / VS Code Insiders — editor único (as extensões e os kits Copilot do repositório assumem isso)
 - **GitHub Copilot** (Ask + Plan + Agent) — IA principal; Copilot Workspace permitido para Issue → PR
-- **GitHub Copilot CLI** *(opcional)* — tarefas em terminal
+- **GitHub Copilot CLI** _(opcional)_ — tarefas em terminal
 - **GitHub Spec-Kit** (`Specify CLI` + `/speckit.*`) — Spec-Driven Development
 - **GitHub** (Issues, PRs, Actions, Projects) — fonte da verdade
 - **Docker / Docker Compose** — paridade local · **Terraform** — IaC (Azure provider)
@@ -31,6 +31,7 @@ Toolchain fixa; misturar ferramentas quebra a rastreabilidade spec → code → 
 ## Regras de Geração de Código
 
 ### Java
+
 - Use recursos do Java 21: records para DTOs, sealed interfaces para uniões discriminadas, pattern matching, virtual threads
 - Use `Optional` corretamente — nunca retorne `null` de métodos públicos
 - `@Transactional` somente na camada de service, nunca em repositories
@@ -40,18 +41,21 @@ Toolchain fixa; misturar ferramentas quebra a rastreabilidade spec → code → 
 - Nunca exponha dados sensíveis (CPF, valores de benefício) em logs — mascare-os
 
 ### TypeScript / Next.js
+
 - `strict: true` em `tsconfig.json` — sem exceções
 - Use server actions para mutations; nunca exponha secrets em client components
 - Prefira `async/await` a cadeias `.then()`
 - Somente named exports — sem default exports em arquivos de componentes
 
 ### REST APIs
+
 - Convenção de path: `/api/v1/{resource}`
 - Use verbos HTTP corretamente (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`)
 - Retorne status codes apropriados (`201` para criação, `204` para sem conteúdo, `409` para conflito)
 - Todos os endpoints devem ter annotations OpenAPI/Swagger
 
 ### Terraform
+
 - Todo recurso deve ter `tags` incluindo `project`, `environment`, `owner`
 - Secrets somente via `azurerm_key_vault_secret` — nunca em `locals` ou `variables`
 - Um módulo por área de serviço Azure (networking, compute, database, monitoring)
@@ -92,6 +96,11 @@ Toolchain fixa; misturar ferramentas quebra a rastreabilidade spec → code → 
 - Spec-Kit SDD: <https://github.com/github/spec-kit>
 
 <!-- SPECKIT START -->
+
 For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+shell commands, and other important information, read the current plan:
+`specs/002-payment-processing/plan.md` (feature ativa: Payment Processing).
+Artefatos relacionados: `specs/002-payment-processing/{spec,research,data-model,quickstart}.md`
+e `specs/002-payment-processing/contracts/payment-api.yaml`.
+
 <!-- SPECKIT END -->

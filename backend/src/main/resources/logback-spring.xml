@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- logback-spring.xml — T043: CPF masking filter on all appenders (REQ-SEC-001)
+     Constitution Principle V: sensitive data (CPF) must never appear in plain text in logs. -->
+<configuration>
+
+    <springProperty scope="context" name="springAppName" source="spring.application.name"/>
+
+    <!-- ===== CPF Masking Filter ===================================== -->
+    <!-- All appenders include this filter; any log line containing a   -->
+    <!-- bare or formatted CPF is silently dropped (DENY).              -->
+    <!-- source: CpfMaskingFilter.java · T043 · REQ-SEC-001             -->
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="br.gov.sifap.shared.security.CpfMaskingFilter"/>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+
+    <logger name="br.gov.sifap" level="DEBUG"/>
+    <logger name="org.flywaydb" level="INFO"/>
+    <logger name="org.hibernate.SQL" level="INFO"/>
+
+</configuration>
