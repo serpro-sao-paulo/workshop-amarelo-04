@@ -72,6 +72,11 @@
             <artifactId>spring-modulith-starter-jpa</artifactId>
             <version>${spring-modulith.version}</version>
         </dependency>
+        <!-- Actuator — health, info, metrics endpoints -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
         <!-- OpenAPI (Springdoc) -->
         <dependency>
             <groupId>org.springdoc</groupId>

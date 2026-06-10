@@ -31,6 +31,24 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: SIFAP Backend
+    version: 1.0.0
+    description: Sistema de Fiscalização e Administração de Pagamentos
+
 logging:
   level:
     br.gov.sifap: DEBUG
