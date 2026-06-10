@@ -4,13 +4,13 @@
 
 CREATE TABLE payment (
     id               UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
-    cpf              CHAR(11)     NOT NULL,
+    cpf              VARCHAR(11)  NOT NULL,
     program_code     VARCHAR(4)   NOT NULL,
     competence       INT          NOT NULL,
     gross_amount     NUMERIC(11,2) NOT NULL CHECK (gross_amount >= 0),
     deduction_amount NUMERIC(11,2) NOT NULL CHECK (deduction_amount >= 0),
     net_amount       NUMERIC(11,2) NOT NULL CHECK (net_amount >= 0),
-    payment_type     CHAR(1)      NOT NULL CHECK (payment_type IN ('N','D')),
+    payment_type     VARCHAR(1)      NOT NULL CHECK (payment_type IN ('N','D')),
     bonus_amount     NUMERIC(11,2) NOT NULL CHECK (bonus_amount >= 0),
     status           VARCHAR(20)  NOT NULL CHECK (status IN ('GENERATED','CONFIRMED','REJECTED')),
     generation_date  DATE         NOT NULL,
